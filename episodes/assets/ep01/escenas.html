@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>EP01 · La Cueva de los Cristales · escenas SVG</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#000;font-family:"DejaVu Sans","Liberation Sans",sans-serif}
+  .scene{width:1080px;height:1920px;overflow:hidden;position:relative;background:#04121a}
+  .scene svg{display:block;width:1080px;height:1920px}
+</style>
+</head>
+<body>
+
+<script>
+"use strict";
+const OUT = "#070b10";
+
+/* ---------------- defs reutilizables ---------------- */
+const DEFS = `<defs>
+  <linearGradient id="gCave" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#03121a"/><stop offset=".55" stop-color="#0b2c37"/><stop offset="1" stop-color="#06181f"/>
+  </linearGradient>
+  <linearGradient id="gCaveWarm" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#071820"/><stop offset=".6" stop-color="#133640"/><stop offset="1" stop-color="#2a1d10"/>
+  </linearGradient>
+  <linearGradient id="gCrystal" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#e6f3fa"/><stop offset="1" stop-color="#8fb7ca"/>
+  </linearGradient>
+  <linearGradient id="gCrystalShade" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#c7e0ec"/><stop offset="1" stop-color="#5d8ba1"/>
+  </linearGradient>
+  <linearGradient id="gCrystalRim" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#fff1c9" stop-opacity=".85"/><stop offset="1" stop-color="#fff1c9" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="gSunset" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#2a1036"/><stop offset=".42" stop-color="#a82a4a"/><stop offset=".7" stop-color="#ff8a3c"/><stop offset="1" stop-color="#ffd27a"/>
+  </linearGradient>
+  <linearGradient id="gMetal" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#f4f7fb"/><stop offset=".5" stop-color="#c3ced9"/><stop offset="1" stop-color="#7f8d99"/>
+  </linearGradient>
+  <linearGradient id="gTank" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#8fd3ff"/><stop offset=".5" stop-color="#2e86c1"/><stop offset="1" stop-color="#123a5c"/>
+  </linearGradient>
+  <linearGradient id="gBeamLight" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#fff6cf" stop-opacity=".55"/><stop offset="1" stop-color="#fff6cf" stop-opacity="0"/>
+  </linearGradient>
+  <radialGradient id="gSteam" cx=".5" cy=".5" r=".5">
+    <stop offset="0" stop-color="#e8fff9" stop-opacity=".85"/><stop offset=".55" stop-color="#d6f4ef" stop-opacity=".35"/><stop offset="1" stop-color="#d6f4ef" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="gLed" cx=".5" cy=".5" r=".5">
+    <stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#fff3c4" stop-opacity=".85"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="gRed" cx=".5" cy=".5" r=".5">
+    <stop offset="0" stop-color="#ff5a4d" stop-opacity=".9"/><stop offset=".5" stop-color="#ff2d2d" stop-opacity=".45"/><stop offset="1" stop-color="#ff2d2d" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="gCyan" cx=".5" cy=".5" r=".5">
+    <stop offset="0" stop-color="#c9fbff" stop-opacity=".95"/><stop offset=".5" stop-color="#4ad6ee" stop-opacity=".45"/><stop offset="1" stop-color="#4ad6ee" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="gSun" cx=".5" cy=".5" r=".5">
+    <stop offset="0" stop-color="#fff7d6"/><stop offset=".55" stop-color="#ffd27a"/><stop offset="1" stop-color="#ff8a3c" stop-opacity=".1"/>
+  </radialGradient>
+  <linearGradient id="gVignette" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset=".25" stop-color="#000" stop-opacity="0"/><stop offset=".72" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".7"/>
+  </linearGradient>
+  <filter id="fBlur" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="24"/></filter>
+  <filter id="fBlurS" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="8"/></filter>
+  <filter id="fGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>`;
+
+/* ---------------- piezas del protagonista ---------------- */
+function capNY(cx, cy, s) {
+  return `<g transform="translate(${cx} ${cy}) scale(${s})">
+    <path d="M-72 -6 Q -74 -80 0 -82 Q 74 -80 72 -6 Z" fill="#14285a" stroke="${OUT}" stroke-width="8"/>
+    <path d="M-10 -6 Q 64 -18 128 -2 Q 64 16 8 8 Z" fill="#0d1d42" stroke="${OUT}" stroke-width="8"/>
+    <path d="M-34 -22 Q 0 -34 34 -22" stroke="#28407f" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <ellipse cx="6" cy="-64" rx="6" ry="5" fill="#0c1a3d"/>
+    <text x="-6" y="-26" text-anchor="middle" font-family="DejaVu Sans" font-weight="900" font-size="36" fill="#ffffff" stroke="#ffffff" stroke-width="1.2">NY</text>
+  </g>`;
+}
+
+function headFront(cx, cy, s, opts) {
+  const o = opts || {};
+  const mouth = o.mouth === "open"
+    ? `<ellipse cx="0" cy="-486" rx="15" ry="12" fill="#3a0d0d" stroke="${OUT}" stroke-width="5"/><ellipse cx="0" cy="-481" rx="8" ry="5" fill="#b0413e"/>`
+    : `<path d="M-13 -484 Q 0 -478 13 -484" stroke="${OUT}" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+  const sweat = o.sweat ? `<g fill="#bfe9ff" stroke="${OUT}" stroke-width="3">
+      <path d="M-56 -600 q -10 18 0 24 q 12 -6 0 -24 Z"/><path d="M52 -560 q -9 16 0 21 q 11 -5 0 -21 Z"/><path d="M30 -630 q -8 14 0 18 q 9 -5 0 -18 Z"/></g>` : "";
+  return `<g transform="translate(${cx} ${cy}) scale(${s})">
+    <rect x="-28" y="-508" width="56" height="46" rx="10" fill="#d99c6e" stroke="${OUT}" stroke-width="8"/>
+    <ellipse cx="-60" cy="-552" rx="12" ry="20" fill="#d99c6e" stroke="${OUT}" stroke-width="7"/>
+    <ellipse cx="60" cy="-552" rx="12" ry="20" fill="#d99c6e" stroke="${OUT}" stroke-width="7"/>
+    <ellipse cx="0" cy="-550" rx="62" ry="70" fill="#e3a878" stroke="${OUT}" stroke-width="8"/>
+    <path d="M-58 -548 Q -64 -486 -24 -470 Q 0 -460 24 -470 Q 64 -486 58 -548 Q 42 -512 0 -516 Q -42 -512 -58 -548 Z" fill="#2b1d15" stroke="${OUT}" stroke-width="6"/>
+    <path d="M-24 -514 Q 0 -526 24 -514" stroke="#1c120c" stroke-width="8" fill="none" stroke-linecap="round"/>
+    ${mouth}
+    <path d="M-6 -548 Q -12 -532 -4 -528" stroke="${OUT}" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <ellipse cx="-24" cy="-562" rx="8" ry="10" fill="#10131a"/><ellipse cx="24" cy="-562" rx="8" ry="10" fill="#10131a"/>
+    <path d="M-40 -584 Q -24 -594 -8 -584 M8 -584 Q 24 -594 40 -584" stroke="${OUT}" stroke-width="7" fill="none" stroke-linecap="round"/>
+    ${sweat}
+    ${capNY(0, -596, 1.06)}
+  </g>`;
+}
+
+/* Heroe de cuerpo entero, de frente. opts: {mouth, arm:'down'|'signal'|'point'|'sensor', mask:true, sweat:true, tint} */
+function hero(x, y, s, opts) {
+  const o = opts || {};
+  const skin = "#e3a878", jacket = o.tint || "#5e6f36";
+  const armR = (() => {
+    if (o.arm === "signal") return `
+      <path d="M92 -452 Q 150 -470 178 -540 Q 196 -588 168 -600 Q 148 -606 136 -566 L 108 -452 Z" fill="${jacket}" stroke="${OUT}" stroke-width="8"/>
+      <path d="M150 -604 Q 148 -672 172 -692 Q 198 -702 204 -672 Q 208 -642 200 -606 Q 176 -586 150 -604 Z" fill="${skin}" stroke="${OUT}" stroke-width="8"/>
+      <path d="M160 -690 L 162 -640 M178 -696 L 178 -642 M194 -686 L 192 -640" stroke="${OUT}" stroke-width="6" stroke-linecap="round"/>`;
+    if (o.arm === "point") return `
+      <path d="M92 -452 Q 156 -448 214 -430 L 210 -388 Q 150 -392 92 -396 Z" fill="${jacket}" stroke="${OUT}" stroke-width="8"/>
+      <path d="M208 -434 Q 250 -436 280 -428 Q 292 -420 282 -408 Q 250 -398 208 -396 Z" fill="${skin}" stroke="${OUT}" stroke-width="8"/>
+      <path d="M270 -428 L 318 -420 Q 328 -414 320 -404 Q 300 -398 268 -402 Z" fill="${skin}" stroke="${OUT}" stroke-width="8"/>`;
+    if (o.arm === "sensor") return `
+      <path d="M92 -452 Q 150 -462 176 -420 Q 190 -380 168 -360 L 128 -382 L 96 -420 Z" fill="${jacket}" stroke="${OUT}" stroke-width="8"/>
+      <rect x="118" y="-430" width="120" height="86" rx="14" fill="#1c222c" stroke="${OUT}" stroke-width="8"/>
+      <rect x="134" y="-414" width="70" height="42" rx="6" fill="#ff3b30" filter="url(#fGlow)"/>
+      <rect x="212" y="-412" width="16" height="16" rx="3" fill="#ffd400"/><rect x="212" y="-386" width="16" height="14" rx="3" fill="#56606e"/>
+      <circle cx="236" cy="-458" r="7" fill="${skin}" stroke="${OUT}" stroke-width="6"/>
+      <circle cx="252" cy="-446" r="7" fill="${skin}" stroke="${OUT}" stroke-width="6"/>`;
+    return `
+      <path d="M92 -452 Q 152 -430 164 -336 Q 166 -292 142 -272 Q 120 -268 112 -294 L 78 -400 Z" fill="${jacket}" stroke="${OUT}" stroke-width="8"/>
+      <circle cx="148" cy="-262" r="24" fill="${skin}" stroke="${OUT}" stroke-width="8"/>`;
+  })();
+  const mask = o.mask ? `
+    <g transform="translate(0 -470)">
+      <ellipse cx="0" cy="0" rx="52" ry="34" fill="#2f3a46" stroke="${OUT}" stroke-width="8"/>
+      <circle cx="-22" cy="-4" r="15" fill="#4d5a68" stroke="${OUT}" stroke-width="6"/><circle cx="22" cy="-4" r="15" fill="#4d5a68" stroke="${OUT}" stroke-width="6"/>
+      <rect x="-14" y="26" width="28" height="24" rx="8" fill="#1c222c" stroke="${OUT}" stroke-width="7"/>
+      <path d="M-52 0 Q -80 -20 -70 -56 M52 0 Q 80 -20 70 -56" stroke="${OUT}" stroke-width="7" fill="none"/>
+      <rect x="34" y="44" width="34" height="74" rx="16" fill="url(#gTank)" stroke="${OUT}" stroke-width="8"/>
+    </g>` : "";
+  return `<g transform="translate(${x} ${y}) scale(${s})">
+    <!-- mochila detrás -->
+    <rect x="-158" y="-458" width="52" height="196" rx="20" fill="#1a1e26" stroke="${OUT}" stroke-width="8"/>
+    <rect x="106" y="-458" width="52" height="196" rx="20" fill="#1a1e26" stroke="${OUT}" stroke-width="8"/>
+    <path d="M-40 -500 Q 0 -540 40 -500" stroke="${OUT}" stroke-width="10" fill="none"/>
+    <!-- piernas -->
+    <path d="M-82 -282 L-12 -282 L-18 -62 L-88 -62 Z" fill="#252a33" stroke="${OUT}" stroke-width="8"/>
+    <path d="M12 -282 L82 -282 L88 -62 L18 -62 Z" fill="#252a33" stroke="${OUT}" stroke-width="8"/>
+    <rect x="-84" y="-208" width="56" height="48" rx="8" fill="#1a1e26" stroke="${OUT}" stroke-width="7"/>
+    <rect x="28" y="-208" width="56" height="48" rx="8" fill="#1a1e26" stroke="${OUT}" stroke-width="7"/>
+    <!-- botas -->
+    <path d="M-104 -64 L-8 -64 L-2 0 L-118 0 Z" fill="#0d0f13" stroke="${OUT}" stroke-width="8"/>
+    <path d="M8 -64 L104 -64 L118 0 L2 0 Z" fill="#0d0f13" stroke="${OUT}" stroke-width="8"/>
+    <path d="M-94 -40 L-16 -40 M-98 -22 L-10 -22 M16 -40 L94 -40 M10 -22 L98 -22" stroke="#3b414c" stroke-width="5"/>
+    <!-- torso -->
+    <path d="M-100 -274 Q -122 -446 0 -474 Q 122 -446 100 -274 Z" fill="${jacket}" stroke="${OUT}" stroke-width="8"/>
+    <path d="M-30 -470 L 0 -420 L 30 -470 Q 0 -484 -30 -470 Z" fill="#2d3719" stroke="${OUT}" stroke-width="6"/>
+    <path d="M0 -420 L 0 -276" stroke="#2f3a1c" stroke-width="7"/>
+    <rect x="-100" y="-286" width="200" height="28" rx="6" fill="#1e222a" stroke="${OUT}" stroke-width="7"/>
+    <rect x="-18" y="-290" width="36" height="36" rx="6" fill="#c9a227" stroke="${OUT}" stroke-width="6"/>
+    <rect x="-78" y="-430" width="48" height="32" rx="5" fill="#b98a2e" stroke="${OUT}" stroke-width="5"/>
+    <circle cx="64" cy="-404" r="19" fill="#2f6f8f" stroke="${OUT}" stroke-width="5"/>
+    <path d="M56 -404 L 64 -412 L 72 -404 L 64 -396 Z" fill="#ffd400"/>
+    <!-- correas mochila -->
+    <path d="M-72 -462 Q -50 -380 -40 -300 M72 -462 Q 50 -380 40 -300" stroke="#151920" stroke-width="22" fill="none" stroke-linecap="round"/>
+    <!-- brazo izquierdo -->
+    <path d="M-92 -454 Q -152 -432 -164 -338 Q -166 -294 -142 -272 Q -120 -268 -112 -294 L -78 -400 Z" fill="${jacket}" stroke="${OUT}" stroke-width="8"/>
+    <circle cx="-148" cy="-258" r="24" fill="${skin}" stroke="${OUT}" stroke-width="8"/>
+    ${armR}
+    ${mask}
+    ${headFront(0, 0, 1, { mouth: o.mouth || "closed", sweat: o.sweat })}
+  </g>`;
+}
+
+/* Heroe de espaldas (caminando en la caverna) */
+function heroBack(x, y, s) {
+  return `<g transform="translate(${x} ${y}) scale(${s})">
+    <path d="M-70 -250 L-14 -250 L-18 -56 L-82 -56 Z" fill="#252a33" stroke="${OUT}" stroke-width="8"/>
+    <path d="M14 -250 L70 -250 L82 -56 L18 -56 Z" fill="#252a33" stroke="${OUT}" stroke-width="8"/>
+    <path d="M-96 -58 L-6 -58 L-2 0 L-108 0 Z" fill="#0d0f13" stroke="${OUT}" stroke-width="8"/>
+    <path d="M6 -58 L96 -58 L108 0 L2 0 Z" fill="#0d0f13" stroke="${OUT}" stroke-width="8"/>
+    <path d="M-104 -420 Q -110 -300 -96 -240 L 96 -240 Q 110 -300 104 -420 Z" fill="#55652f" stroke="${OUT}" stroke-width="8"/>
+    <path d="M-84 -438 Q -150 -420 -158 -310 Q -160 -270 -136 -254 Q -114 -252 -106 -278 L -76 -380 Z" fill="#5e6f36" stroke="${OUT}" stroke-width="8"/>
+    <path d="M84 -438 Q 150 -420 158 -310 Q 160 -270 136 -254 Q 114 -252 106 -278 L 76 -380 Z" fill="#5e6f36" stroke="${OUT}" stroke-width="8"/>
+    <circle cx="-140" cy="-242" r="21" fill="#d99c6e" stroke="${OUT}" stroke-width="8"/>
+    <circle cx="140" cy="-242" r="21" fill="#d99c6e" stroke="${OUT}" stroke-width="8"/>
+    <rect x="-104" y="-500" width="208" height="268" rx="42" fill="#141820" stroke="${OUT}" stroke-width="8"/>
+    <rect x="-88" y="-470" width="176" height="104" rx="22" fill="#1d222c" stroke="${OUT}" stroke-width="7"/>
+    <rect x="-54" y="-442" width="108" height="48" rx="10" fill="#0f1218" stroke="${OUT}" stroke-width="6"/>
+    <rect x="-120" y="-436" width="34" height="150" rx="14" fill="#0f1218" stroke="${OUT}" stroke-width="7"/>
+    <rect x="86" y="-436" width="34" height="150" rx="14" fill="#0f1218" stroke="${OUT}" stroke-width="7"/>
+    <path d="M-40 -530 Q 0 -566 40 -530" stroke="${OUT}" stroke-width="10" fill="none"/>
+    <circle cx="0" cy="-576" r="58" fill="#2b1d15" stroke="${OUT}" stroke-width="8"/>
+    <path d="M-64 -600 Q -66 -672 0 -674 Q 66 -672 64 -600 Q 30 -590 0 -590 Q -30 -590 -64 -600 Z" fill="#14285a" stroke="${OUT}" stroke-width="8"/>
+    <path d="M-22 -608 Q 0 -640 22 -608" stroke="${OUT}" stroke-width="8" fill="none"/>
+  </g>`;
+}
+
+/* Camarografo con camara profesional y luz LED */
+function camOp(x, y, s, opts) {
+  const o = opts || {};
+  const flip = o.flip ? -1 : 1, suit = o.suit || "#232936", suit2 = o.suit2 || "#2c3442";
+  const led = o.noLed ? "" : `<circle cx="-40" cy="-576" r="190" fill="url(#gLed)" opacity=".85"/>
+    <polygon points="-40,-600 520,-900 520,-300" fill="url(#gBeamLight)" opacity=".38"/>`;
+  return `<g transform="translate(${x} ${y}) scale(${flip * s} ${s})">
+    <path d="M-56 -250 L-10 -250 L-14 -56 L-68 -56 Z" fill="${suit2}" stroke="${OUT}" stroke-width="8"/>
+    <path d="M10 -250 L56 -250 L68 -56 L14 -56 Z" fill="${suit2}" stroke="${OUT}" stroke-width="8"/>
+    <path d="M-80 -58 L-4 -58 L0 0 L-94 0 Z" fill="#0d0f13" stroke="${OUT}" stroke-width="8"/>
+    <path d="M4 -58 L80 -58 L94 0 L0 0 Z" fill="#0d0f13" stroke="${OUT}" stroke-width="8"/>
+    <path d="M-76 -420 Q -84 -300 -74 -232 L 74 -232 Q 84 -300 76 -420 Z" fill="${suit}" stroke="${OUT}" stroke-width="8"/>
+    <rect x="-52" y="-400" width="44" height="34" rx="5" fill="#8a6a2a" stroke="${OUT}" stroke-width="5"/>
+    <path d="M-74 -420 Q -140 -420 -150 -360 Q -152 -330 -128 -322 L -74 -340 Z" fill="${suit}" stroke="${OUT}" stroke-width="8"/>
+    <path d="M74 -420 Q 138 -404 120 -340 L 60 -320 L 52 -360 Z" fill="${suit}" stroke="${OUT}" stroke-width="8"/>
+    <circle cx="112" cy="-336" r="20" fill="#d99c6e" stroke="${OUT}" stroke-width="8"/>
+    <circle cx="0" cy="-470" r="56" fill="#d99c6e" stroke="${OUT}" stroke-width="8"/>
+    <path d="M-58 -492 Q -58 -560 0 -562 Q 58 -560 58 -492 Z" fill="#1a1e26" stroke="${OUT}" stroke-width="8"/>
+    <path d="M-58 -492 Q 10 -478 84 -492 Q 10 -470 -50 -476 Z" fill="#0f1218" stroke="${OUT}" stroke-width="8"/>
+    <rect x="-70" y="-430" width="150" height="96" rx="14" fill="#151a22" stroke="${OUT}" stroke-width="8"/>
+    <rect x="-130" y="-420" width="70" height="78" rx="10" fill="#222a35" stroke="${OUT}" stroke-width="8"/>
+    <circle cx="-128" cy="-382" r="24" fill="#2f6f8f" stroke="${OUT}" stroke-width="7"/>
+    <circle cx="-134" cy="-388" r="7" fill="#bfe9ff"/>
+    <rect x="0" y="-466" width="96" height="26" rx="12" fill="#0f1218" stroke="${OUT}" stroke-width="7"/>
+    <rect x="-34" y="-516" width="70" height="30" rx="8" fill="#3a4352" stroke="${OUT}" stroke-width="7"/>
+    <rect x="70" y="-514" width="34" height="46" rx="8" fill="#f6f1dc" stroke="${OUT}" stroke-width="7"/>
+    ${led}
+  </g>`;
+}
+
+function steam(cx, cy, r, op) {
+  return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#gSteam)" opacity="${op}" filter="url(#fBlur)"/>`;
+}
+function vignette() { return `<rect width="1080" height="1920" fill="url(#gVignette)"/>`; }
+function crack(w, h, seed) {
+  let s = seed >>> 0; const r = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
+  let d = `M${(r() * w).toFixed(0)} 0`; let x = r() * w, y = 0;
+  while (y < h) { y += 90 + r() * 120; x += (r() - 0.5) * 160; d += ` L${x.toFixed(0)} ${y.toFixed(0)}`; }
+  return d;
+}
+function wrap(inner) { return `<svg viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">${DEFS}${inner}</svg>`; }
+
+/* ============================================================ ESCENAS */
+function escena1() {
+  // Gancho mirando a cámara frente a la boca vaporosa de la mina + camarógrafo
+  return wrap(`
+    <rect width="1080" height="1920" fill="url(#gCave)"/>
+    <!-- boca de la mina iluminada al fondo -->
+    <ellipse cx="560" cy="900" rx="470" ry="560" fill="#0d3742"/>
+    <ellipse cx="560" cy="900" rx="340" ry="430" fill="url(#gCyan)" opacity=".55"/>
+    <!-- roca/arco de entrada -->
+    <path d="M0 0 H1080 V420 Q 860 250 560 300 Q 250 250 0 470 Z" fill="#0a1c24" stroke="${OUT}" stroke-width="10"/>
+    <path d="M0 0 V1920 H150 Q 60 1400 130 1050 Q 180 700 100 420 Q 40 220 160 0 Z" fill="#0a1c24" stroke="${OUT}" stroke-width="10"/>
+    <path d="M1080 0 V1920 H960 Q 1010 1450 950 1080 Q 900 760 990 480 Q 1040 240 940 0 Z" fill="#0a1c24" stroke="${OUT}" stroke-width="10"/>
+    <path d="${crack(1080, 1900, 7)}" stroke="#12333d" stroke-width="6" fill="none" opacity=".7"/>
+    <!-- vapor de la mina -->
+    ${steam(520, 760, 330, 0.55)}${steam(640, 980, 280, 0.4)}${steam(420, 1060, 240, 0.32)}${steam(700, 640, 210, 0.35)}
+    <!-- suelo -->
+    <path d="M0 1560 Q 300 1500 560 1540 Q 840 1580 1080 1520 V1920 H0 Z" fill="#07171d"/>
+    <ellipse cx="470" cy="1700" rx="420" ry="90" fill="#0f3945" opacity=".7"/>
+    <!-- haz de luz LED del camarógrafo -->
+    <polygon points="980,980 150,760 150,1380" fill="url(#gBeamLight)" opacity=".5"/>
+    ${camOp(985, 1930, 1.28, { flip: true })}
+    <!-- protagonista hablando a cámara -->
+    ${hero(390, 1790, 1.42, { mouth: "open", arm: "down" })}
+    <!-- vapor de la boca -->
+    ${steam(392, 1010, 70, 0.75)}${steam(340, 930, 95, 0.45)}${steam(450, 880, 80, 0.32)}
+    ${steam(260, 1420, 220, 0.28)}${steam(760, 1500, 240, 0.25)}
+    <rect width="1080" height="1920" fill="url(#gVignette)"/>
+  `);
+}
+
+function escena2() {
+  // Kit de 3 objetos: mochila abierta, chaleco de hielo, respirador con tanque frío, sensor térmico
+  return wrap(`
+    <rect width="1080" height="1920" fill="url(#gCaveWarm)"/>
+    <path d="${crack(1080, 1920, 21)}" stroke="#1b3a44" stroke-width="7" fill="none" opacity=".6"/>
+    <!-- foco cenital -->
+    <polygon points="520,-120 180,1280 900,1280" fill="url(#gBeamLight)" opacity=".5"/>
+    <ellipse cx="540" cy="1420" rx="470" ry="300" fill="#3b2a12" opacity=".55" filter="url(#fBlur)"/>
+    <!-- protagonista agachado detrás -->
+    ${hero(520, 1330, 1.3, { mouth: "closed", arm: "down" })}
+    <!-- mochila abierta en primer plano -->
+    <g>
+      <path d="M210 1180 Q 220 1010 540 980 Q 860 1010 870 1180 Z" fill="#1c212b" stroke="${OUT}" stroke-width="10"/>
+      <rect x="220" y="1150" width="640" height="470" rx="46" fill="#141820" stroke="${OUT}" stroke-width="10"/>
+      <rect x="270" y="1200" width="540" height="370" rx="28" fill="#0c0f14" stroke="${OUT}" stroke-width="7"/>
+      <path d="M220 1180 Q 540 1120 860 1180" stroke="#2a3140" stroke-width="10" fill="none"/>
+      <rect x="250" y="1420" width="34" height="150" rx="14" fill="#0f1218" stroke="${OUT}" stroke-width="7"/>
+      <rect x="796" y="1420" width="34" height="150" rx="14" fill="#0f1218" stroke="${OUT}" stroke-width="7"/>
+      <!-- objeto 1: chaleco refrigerante plateado -->
+      <g transform="translate(360 1385)">
+        <ellipse cx="0" cy="10" rx="128" ry="150" fill="#000" opacity=".35"/>
+        <path d="M-96 -100 Q -30 -150 0 -100 Q 30 -150 96 -100 L 120 30 Q 118 130 60 140 L -60 140 Q -118 130 -120 30 Z" fill="url(#gMetal)" stroke="${OUT}" stroke-width="9"/>
+        <path d="M-42 -114 Q 0 -60 42 -114" stroke="${OUT}" stroke-width="8" fill="none"/>
+        <path d="M0 -104 V 138" stroke="${OUT}" stroke-width="7"/>
+        <rect x="-84" y="-40" width="56" height="70" rx="8" fill="#9fb0be" stroke="${OUT}" stroke-width="6"/>
+        <rect x="28" y="-40" width="56" height="70" rx="8" fill="#9fb0be" stroke="${OUT}" stroke-width="6"/>
+        <circle cx="-56" cy="80" r="16" fill="#c9f2ff" stroke="${OUT}" stroke-width="5" filter="url(#fGlow)"/>
+        <circle cx="56" cy="80" r="16" fill="#c9f2ff" stroke="${OUT}" stroke-width="5" filter="url(#fGlow)"/>
+      </g>
+      <!-- objeto 2: respirador con tanque de aire frío -->
+      <g transform="translate(540 1420)">
+        <ellipse cx="0" cy="20" rx="104" ry="140" fill="#000" opacity=".35"/>
+        <rect x="-46" y="-112" width="92" height="128" rx="30" fill="url(#gTank)" stroke="${OUT}" stroke-width="9"/>
+        <rect x="-26" y="-138" width="52" height="34" rx="10" fill="#3a4654" stroke="${OUT}" stroke-width="8"/>
+        <circle cx="-16" cy="-64" r="14" fill="#e9fbff" opacity=".8"/><rect x="-16" y="10" width="32" height="10" rx="4" fill="#0f2436"/>
+        <path d="M-20 150 Q -70 120 -72 70" stroke="${OUT}" stroke-width="18" fill="none" stroke-linecap="round"/>
+        <g transform="translate(-40 20)">
+          <ellipse cx="0" cy="20" rx="62" ry="46" fill="#33404d" stroke="${OUT}" stroke-width="9"/>
+          <circle cx="-26" cy="14" r="18" fill="#5b6b7a" stroke="${OUT}" stroke-width="6"/><circle cx="26" cy="14" r="18" fill="#5b6b7a" stroke="${OUT}" stroke-width="6"/>
+          <rect x="-16" y="-30" width="32" height="20" rx="7" fill="#1c222c" stroke="${OUT}" stroke-width="7"/>
+        </g>
+        <circle cx="100" cy="70" r="34" fill="url(#gCyan)" opacity=".7"/>
+      </g>
+      <!-- objeto 3: sensor térmico digital -->
+      <g transform="translate(722 1390)">
+        <ellipse cx="0" cy="16" rx="96" ry="132" fill="#000" opacity=".35"/>
+        <rect x="-72" y="-128" width="144" height="252" rx="24" fill="#222a34" stroke="${OUT}" stroke-width="9"/>
+        <rect x="-52" y="-102" width="104" height="128" rx="10" fill="#ff3b30" filter="url(#fGlow)"/>
+        <rect x="-52" y="-102" width="104" height="128" rx="10" fill="none" stroke="${OUT}" stroke-width="7"/>
+        <path d="M0 -86 L 30 -34 H -30 Z" fill="#ffd400" opacity=".9"/>
+        <rect x="-44" y="52" width="34" height="34" rx="8" fill="#ffd400" stroke="${OUT}" stroke-width="6"/>
+        <rect x="10" y="52" width="34" height="34" rx="8" fill="#56606e" stroke="${OUT}" stroke-width="6"/>
+        <rect x="-10" y="-162" width="20" height="38" rx="8" fill="#1c222c" stroke="${OUT}" stroke-width="7"/>
+        <circle cx="0" cy="-168" r="12" fill="#ff3b30" filter="url(#fGlow)"/>
+      </g>
+    </g>
+    <!-- mano y luz LED del equipo de grabación al borde derecho -->
+    <circle cx="1085" cy="540" r="210" fill="url(#gLed)" opacity=".9"/>
+    <path d="M1080 420 L 760 560 L 760 900 L 1080 800 Z" fill="url(#gBeamLight)" opacity=".4"/>
+    <g transform="translate(1035 830)">
+      <rect x="-70" y="-90" width="150" height="200" rx="34" fill="#20252f" stroke="${OUT}" stroke-width="10"/>
+      <path d="M-60 -80 Q 10 -130 40 -80" stroke="#151a22" stroke-width="26" fill="none" stroke-linecap="round"/>
+      <rect x="-80" y="-140" width="70" height="46" rx="10" fill="#f6f1dc" stroke="${OUT}" stroke-width="8"/>
+      <circle cx="-45" cy="-117" r="120" fill="url(#gLed)" opacity=".9"/>
+    </g>
+    ${steam(160, 420, 200, 0.25)}${steam(900, 1650, 240, 0.22)}
+    ${vignette()}
+  `);
+}
+
+function crystalBeam(x, y, w, h, rot, light) {
+  const rim = light ? `<polygon points="${-w * 0.1},${-h * 0.92} ${w * 0.16},${-h * 0.92} ${w * 0.3},${-h * 0.1} ${0},${-h * 0.1}" fill="url(#gCrystalRim)" opacity=".7"/>` : "";
+  return `<g transform="translate(${x} ${y}) rotate(${rot})">
+    <polygon points="${-w / 2},0 ${w / 2},0 ${w * 0.62},${-h * 0.82} ${w * 0.22},${-h} ${-w * 0.24},${-h} ${-w * 0.62},${-h * 0.82}"
+      fill="url(#gCrystal)" stroke="${OUT}" stroke-width="10" stroke-linejoin="round"/>
+    <polygon points="${w * 0.12},0 ${w / 2},0 ${w * 0.62},${-h * 0.82} ${w * 0.22},${-h} ${w * 0.12},${-h * 0.9}" fill="url(#gCrystalShade)" opacity=".75"/>
+    <path d="M${-w * 0.3},${-h * 0.15} L ${-w * 0.36},${-h * 0.75} M${0},${-h * 0.08} L ${0},${-h * 0.86}" stroke="#ffffff" stroke-width="7" opacity=".55"/>
+    ${rim}
+    <polygon points="${-w / 2},0 ${w / 2},0 ${w * 0.62},${-h * 0.82} ${w * 0.22},${-h} ${-w * 0.24},${-h} ${-w * 0.62},${-h * 0.82}"
+      fill="none" stroke="${OUT}" stroke-width="10" stroke-linejoin="round"/>
+  </g>`;
+}
+
+function escena3() {
+  // Caverna de cristales gigantes iluminada por focos; protagonista y camarógrafo
+  return wrap(`
+    <rect width="1080" height="1920" fill="url(#gCave)"/>
+    <ellipse cx="540" cy="700" rx="700" ry="620" fill="#1b5a6b" opacity=".5" filter="url(#fBlur)"/>
+    <!-- focos de grabación -->
+    <polygon points="120,140 40,1920 640,1920" fill="url(#gBeamLight)" opacity=".30"/>
+    <polygon points="960,140 440,1920 1080,1920" fill="url(#gBeamLight)" opacity=".26"/>
+    <rect x="70" y="100" width="120" height="60" rx="12" fill="#1b222c" stroke="${OUT}" stroke-width="8"/>
+    <circle cx="130" cy="160" r="46" fill="#fff8dc" filter="url(#fGlow)"/>
+    <rect x="890" y="100" width="120" height="60" rx="12" fill="#1b222c" stroke="${OUT}" stroke-width="8"/>
+    <circle cx="950" cy="160" r="46" fill="#fff8dc" filter="url(#fGlow)"/>
+    <!-- techo y paredes -->
+    <path d="M0 0 H1080 V300 Q 800 170 540 210 Q 280 170 0 320 Z" fill="#081e27" stroke="${OUT}" stroke-width="10"/>
+    <!-- cristales gigantes: fondo -->
+    ${crystalBeam(140, 1500, 190, 1050, 12, false)}
+    ${crystalBeam(950, 1530, 210, 1120, -14, false)}
+    ${crystalBeam(330, 1450, 150, 860, -8, false)}
+    <!-- suelo -->
+    <path d="M0 1430 Q 300 1380 540 1410 Q 800 1440 1080 1390 V1920 H0 Z" fill="#0a222b" stroke="${OUT}" stroke-width="10"/>
+    <!-- cristales cruzados en primer plano -->
+    ${crystalBeam(800, 1640, 230, 1300, 58, true)}
+    ${crystalBeam(240, 1700, 240, 1350, -56, true)}
+    ${crystalBeam(560, 1560, 180, 1180, 84, true)}
+    <!-- haz y destellos -->
+    <circle cx="770" cy="620" r="220" fill="#ffffff" opacity=".2" filter="url(#fBlur)"/>
+    <polygon points="700,300 720,300 760,560 740,560" fill="#ffffff" opacity=".6"/>
+    <ellipse cx="540" cy="1600" rx="430" ry="90" fill="#0f3a48" opacity=".8"/>
+    <!-- protagonista caminando de espaldas -->
+    ${heroBack(520, 1620, 0.92)}
+    <!-- camarógrafo con traje térmico plateado siguiéndolo -->
+    ${camOp(720, 1700, 1.02, { flip: true, suit: "#b9c6d2", suit2: "#8d9ca8" })}
+    ${steam(360, 1200, 260, 0.3)}${steam(860, 1000, 230, 0.28)}${steam(560, 1360, 200, 0.22)}
+    ${vignette()}
+  `);
+}
+
+function escena4() {
+  // Crisis: primer plano del protagonista señalando el sensor térmico en rojo
+  return wrap(`
+    <rect width="1080" height="1920" fill="#150a0a"/>
+    <rect width="1080" height="1920" fill="url(#gRed)" opacity=".6"/>
+    <circle cx="540" cy="760" r="560" fill="url(#gRed)" opacity=".8"/>
+    <!-- silueta borrosa del camarógrafo al fondo -->
+    <g opacity=".45" filter="url(#fBlurS)">${camOp(860, 1500, 1.15, { flip: true, noLed: true })}</g>
+    <!-- vapor denso y lente empañado -->
+    ${steam(140, 360, 300, 0.75)}${steam(960, 420, 300, 0.7)}${steam(140, 1620, 340, 0.65)}${steam(960, 1660, 340, 0.65)}
+    ${steam(540, 1740, 420, 0.4)}
+    <!-- protagonista en primer plano señalando el sensor -->
+    ${hero(430, 2180, 2.15, { mouth: "open", arm: "sensor", sweat: true })}
+    <!-- pantalla roja del sensor con resplandor -->
+    <circle cx="700" cy="1230" r="210" fill="url(#gRed)" opacity=".85"/>
+    <!-- gotas/condensación en el lente -->
+    <g fill="#dff6ff" opacity=".5">
+      <circle cx="120" cy="240" r="26"/><circle cx="210" cy="330" r="16"/><circle cx="980" cy="270" r="22"/><circle cx="900" cy="1700" r="18"/>
+      <path d="M150 260 q -8 90 0 140" stroke="#dff6ff" stroke-width="10" fill="none" stroke-linecap="round"/>
+      <path d="M950 260 q -8 110 0 170" stroke="#dff6ff" stroke-width="10" fill="none" stroke-linecap="round"/>
+    </g>
+    <rect width="1080" height="1920" fill="url(#gVignette)"/>
+  `);
+}
+
+function escena5() {
+  // Regla militar: señal táctica de retroceso + línea guía luminosa hacia el túnel
+  return wrap(`
+    <rect width="1080" height="1920" fill="url(#gCave)"/>
+    <ellipse cx="760" cy="700" rx="520" ry="520" fill="#1b5a6b" opacity=".45" filter="url(#fBlur)"/>
+    <!-- túnel de salida a la izquierda -->
+    <g>
+      <path d="M-40 380 Q 170 320 250 500 L 250 1440 L -40 1500 Z" fill="#040d12" stroke="${OUT}" stroke-width="12"/>
+      <ellipse cx="150" cy="890" rx="120" ry="330" fill="url(#gCyan)" opacity=".65"/>
+      <ellipse cx="150" cy="890" rx="70" ry="240" fill="#e9fdff" opacity=".5" filter="url(#fBlur)"/>
+    </g>
+    <!-- cristales de fondo -->
+    ${crystalBeam(900, 1520, 200, 1080, -12, false)}
+    ${crystalBeam(600, 1440, 150, 820, 10, false)}
+    <!-- suelo -->
+    <path d="M0 1450 Q 300 1400 560 1430 Q 800 1460 1080 1410 V1920 H0 Z" fill="#0a222b" stroke="${OUT}" stroke-width="10"/>
+    <!-- línea guía luminosa hacia el túnel -->
+    <g filter="url(#fGlow)">
+      <path d="M820 1860 Q 640 1700 520 1600 Q 380 1490 250 1420 Q 190 1330 180 1160" stroke="#ffd400" stroke-width="20" fill="none" stroke-linecap="round" stroke-dasharray="70 34"/>
+      <path d="M250 1420 Q 190 1330 180 1160" stroke="#fff6cf" stroke-width="9" fill="none" stroke-linecap="round"/>
+    </g>
+    <!-- flechas de dirección en el suelo -->
+    <path d="M700 1760 l 70 40 l -86 26 Z M520 1610 l 66 40 l -88 22 Z" fill="#ffd400" stroke="${OUT}" stroke-width="7"/>
+    <!-- protagonista dando la señal con la mano -->
+    ${hero(600, 1700, 1.5, { mouth: "open", arm: "signal" })}
+    <!-- camarógrafo retrocediendo detrás -->
+    ${camOp(900, 1760, 1.06, { flip: true })}
+    ${steam(360, 1260, 260, 0.32)}${steam(840, 1080, 230, 0.26)}${steam(650, 1560, 210, 0.2)}
+    ${vignette()}
+  `);
+}
+
+function escena6() {
+  // Superficie desértica al atardecer: se quita el respirador y señala el horizonte
+  return wrap(`
+    <rect width="1080" height="1920" fill="url(#gSunset)"/>
+    <!-- sol -->
+    <circle cx="470" cy="1260" r="420" fill="url(#gSun)"/>
+    <circle cx="470" cy="1260" r="180" fill="#fff3c9"/>
+    <!-- nubes estilizadas -->
+    <path d="M0 640 Q 200 590 420 640 Q 640 600 860 650 Q 980 620 1080 650 V720 Q 860 690 640 720 Q 380 690 0 730 Z" fill="#3a1638" opacity=".6"/>
+    <path d="M0 860 Q 260 810 520 870 Q 780 820 1080 880 V930 Q 760 880 520 920 Q 260 880 0 920 Z" fill="#5c1c3a" opacity=".5"/>
+    <!-- montañas del horizonte -->
+    <path d="M0 1290 L 150 1120 L 280 1260 L 420 1080 L 560 1270 L 700 1120 L 840 1280 L 980 1140 L 1080 1280 V1920 H0 Z" fill="#2a1030" stroke="${OUT}" stroke-width="10"/>
+    <!-- suelo desértico -->
+    <path d="M0 1400 Q 300 1340 560 1390 Q 820 1430 1080 1360 V1920 H0 Z" fill="#3a1c22" stroke="${OUT}" stroke-width="10"/>
+    <path d="M0 1520 Q 320 1470 600 1520 Q 860 1560 1080 1500 V1920 H0 Z" fill="#1c0e16"/>
+    <path d="M130 1600 Q 380 1560 620 1600 M420 1680 Q 660 1650 980 1690" stroke="#5a2a26" stroke-width="8" fill="none" opacity=".7"/>
+    <!-- protagonista señala el horizonte -->
+    ${hero(660, 1790, 1.62, { mouth: "open", arm: "point", mask: true })}
+    <!-- camarógrafo grabando desde el lado izquierdo -->
+    ${camOp(230, 1930, 1.34, { flip: false, suit: "#1b1f2a", suit2: "#242a36" })}
+    <polygon points="270,1250 620,1120 700,1560 320,1640" fill="url(#gBeamLight)" opacity=".3"/>
+    <rect width="1080" height="1920" fill="url(#gVignette)"/>
+  `);
+}
+
+const BUILDERS = [escena1, escena2, escena3, escena4, escena5, escena6];
+BUILDERS.forEach((fn, i) => {
+  const d = document.createElement("div");
+  d.className = "scene";
+  d.id = "s" + (i + 1);
+  d.innerHTML = fn();
+  document.body.appendChild(d);
+});
+</script>
+</body>
+</html>

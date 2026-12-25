@@ -1,0 +1,47 @@
+{
+  "title": "La Cueva de los Cristales",
+  "series": "Zonas Prohibidas",
+  "episode": 1,
+  "place": "Naica, Chihuahua, México",
+  "threat": "9.9",
+  "handle": "@series.ia",
+  "windows": [[0, 6], [6, 13], [13, 24], [24, 34], [34, 43], [43, 49]],
+  "scenes": [
+    {
+      "label": "Gancho + nivel de amenaza",
+      "text": "Si entras aquí sin equipo, tus pulmones colapsan en diez minutos. Estamos en Naica, México. Nivel de amenaza: nueve punto nueve de diez.",
+      "image": "assets/ep01/escena1.png",
+      "image_prompt": "Dynamic documentary shot. The survivalist speaks directly into the camera lens in front of the steaming, misty mouth of the underground mine, vapor coming from his mouth. Beside him, partially visible, a cameraman in dark gear holds a professional video camera with a bright LED light panel recording him. Bluish mine lights, steam, tense mood."
+    },
+    {
+      "label": "El kit de 3 objetos",
+      "text": "Para sobrevivir a este infierno subterráneo, el equipo y yo llevamos solo tres cosas: chaleco de hielo, respirador de aire frío y sensor térmico.",
+      "image": "assets/ep01/escena2.png",
+      "image_prompt": "Handheld close-up. The survivalist kneels and opens his black tactical backpack in front of the filming crew, showing exactly three items laid out: a silver cooling vest, a respirator with a small cold-air tank, and a digital thermal sensor with a glowing screen. Camera operator's hand and LED light visible at the frame edge, documentary look."
+    },
+    {
+      "label": "El peligro real",
+      "text": "A trescientos metros de profundidad, el calor supera los cincuenta y ocho grados con casi cien por ciento de humedad. Aquí el cuerpo no puede enfriarse.",
+      "image": "assets/ep01/escena3.png",
+      "image_prompt": "Wide cinematic shot inside a giant underground cavern lit by film crew spotlights. The survivalist walks between colossal white selenite crystals as tall as buildings, while a cameraman in a reflective thermal suit follows him closely recording every step. Heat haze, glowing headlamps, epic scale."
+    },
+    {
+      "label": "La prueba crítica",
+      "text": "Minuto nueve. El hielo del chaleco ya se derritió y el lente de la cámara empieza a fallar por el calor extremo. Si nos quedamos sesenta segundos más, no salimos.",
+      "image": "assets/ep01/escena4.png",
+      "image_prompt": "Tense tight close-up with dense vapor fogging the edge of the camera lens. The survivalist points at the red glowing screen of his thermal sensor toward the out-of-focus cameraman, breathing heavily under his Yankees cap, sweat on his bearded face, red warning light, handheld shaky documentary framing."
+    },
+    {
+      "label": "Regla militar de supervivencia",
+      "text": "Regla número uno en zonas letales: cuando el equipo marca el límite, abortas la toma y sales sin mirar atrás.",
+      "image": "assets/ep01/escena5.png",
+      "image_prompt": "The survivalist gives a sharp tactical hand signal to the filming crew to retreat, pointing toward a glowing guide line leading to the exit tunnel. The cameraman with his camera follows close behind, spotlights and steam, urgent motion, documentary action shot."
+    },
+    {
+      "label": "Cierre y frase sello",
+      "text": "Un destino menos... seguimos en ruta. Próximo capítulo: la isla de Brasil donde nadie tiene permitido pisar.",
+      "image": "assets/ep01/escena6.png",
+      "image_prompt": "Desert exterior at sunset. The survivalist takes off his respirator, looks directly into the cameraman's lens who keeps filming him, and points toward the golden horizon. Warm orange light, camera crew silhouette at the side, heroic documentary ending."
+    }
+  ]
+}
