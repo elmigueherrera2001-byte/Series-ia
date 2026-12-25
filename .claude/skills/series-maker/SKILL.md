@@ -23,6 +23,15 @@ de **45–50 s** (por defecto 48 s; 49 s en el episodio 1), con **6 escenas exac
 Estos dos textos están en `scripts/image_prompts.py` (`STYLE_PROMPT`, `HERO_PROMPT`).
 `image_prompts.py episode.json` imprime el prompt final de cada escena (estilo + protagonista + escena).
 
+### Imagen de referencia del protagonista (obligatoria en TODOS los capítulos)
+
+- **Archivo fijo:** `.claude/skills/series-maker/assets/protagonista.png` (retrato de cuerpo entero del protagonista: gorra azul marino de los Yankees con logo NY blanco, barba corta oscura, chaqueta militar verde oliva con bolsillos y parches, camiseta oscura, pantalón cargo negro, botas tácticas y mochila negra táctica con tirantes).
+- **Uso obligatorio:** en cada capítulo nuevo, todas las ilustraciones (escenas 1 a 6, miniaturas y arte promocional) deben usar esa imagen como **referencia visual del protagonista** (image-to-image / imagen de referencia del generador) y mantener su cara, proporciones y vestuario. No se describe un protagonista distinto.
+- El prompt de cada escena la incluye como nota de referencia (`REFERENCE_NOTE` en `image_prompts.py`): «Use the attached reference image of the protagonist as his exact visual identity…».
+- `image_prompts.py` muestra la ruta de la referencia junto a cada prompt; `--check-ref` comprueba que exista.
+- `make_episode.py` se detiene con error si falta `assets/protagonista.png`. Para el arte dibujado en SVG (`html_to_png.py`), el personaje debe copiar el diseño de esa referencia.
+- Este archivo es parte de la skill y no se modifica entre capítulos.
+
 ### Estructura obligatoria de cada episodio (6 escenas)
 
 | # | Ventana por defecto | Contenido |
@@ -82,7 +91,8 @@ bash .claude/skills/series-maker/scripts/install_deps.sh   # solo si Chromium no
 │   ├── upload_gofile.py    # Gofile + link.txt + git commit/push
 │   ├── env.py              # entorno (Chromium, ffmpeg)
 │   └── install_deps.sh
-└── examples/               # ejemplos
+└── assets/
+    └── protagonista.png    # referencia visual fija del protagonista (todos los capítulos)
 ```
 
 Episodios reales en `episodes/` (p. ej. `episodes/ep01_naica.json` + `episodes/assets/ep01/`).
@@ -124,14 +134,15 @@ Reglas del guion:
 
 ### Paso 2 · Ilustraciones (6 imágenes 1080x1920)
 
-**Opción A · generador de imágenes:** imprime el prompt exacto de cada escena y úsalo tal cual (estilo + protagonista + escena):
+**Opción A · generador de imágenes:** imprime el prompt exacto de cada escena y úsalo tal cual (estilo + protagonista + escena). Adjunta **siempre** `.claude/skills/series-maker/assets/protagonista.png` como imagen de referencia del protagonista:
 
 ```bash
+python3 .claude/skills/series-maker/scripts/image_prompts.py --check-ref
 python3 .claude/skills/series-maker/scripts/image_prompts.py episodes/ep01_naica.json
 python3 .claude/skills/series-maker/scripts/image_prompts.py episodes/ep01_naica.json --index 3
 ```
 
-Aspecto 9:16 (1080x1920 recomendado). Guarda cada resultado en la ruta `image` del JSON.
+Aspecto 9:16 (1080x1920 recomendado). Cada imagen generada debe mostrar al mismo protagonista de `assets/protagonista.png`. Guarda cada resultado en la ruta `image` del JSON.
 
 **Opción B · SVG estilo graphic novel:** dibuja las 6 escenas en un HTML (`episodes/assets/ep01/escenas.html`, 6 elementos con clase `scene`, 1080x1920) y rasterízalas:
 
@@ -199,6 +210,7 @@ python3 $S/upload_gofile.py out/ep01_naica.mp4 --push --title "Zonas Prohibidas 
 
 - [ ] 6 escenas, ventanas continuas, total 45–50 s.
 - [ ] Narración con `es-MX-JorgeNeural` a `+5%`; escena 1 con nivel de amenaza; escena 2 con 3 objetos; escena 6 con «Un destino menos… seguimos en ruta.»
+- [ ] `assets/protagonista.png` existe y se usó como referencia del protagonista en las 6 ilustraciones.
 - [ ] 6 ilustraciones 1080x1920 con el protagonista fijo (gorra Yankees azul marino, barba corta, chaqueta verde oliva, mochila negra).
 - [ ] Subtítulos de 2–3 palabras en zona segura, blancos con borde negro, peligro/números en amarillo o rojo.
 - [ ] MP4 1080x1920 @ 30 fps con Ken Burns, audio mezclado y subtítulos quemados.

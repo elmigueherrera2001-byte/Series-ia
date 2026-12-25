@@ -34,7 +34,7 @@ from subtitles import build_subtitles  # noqa: E402
 from render import compose_episode  # noqa: E402
 from validate_audio import validate_audio, print_report, expected_text_from_timeline  # noqa: E402
 from upload_gofile import upload_to_gofile, save_link, git_commit_push  # noqa: E402
-from image_prompts import build_prompts, missing_images  # noqa: E402
+from image_prompts import build_prompts, missing_images, reference_image_path, REFERENCE_RELPATH  # noqa: E402
 
 CIERRE_FRASE = "un destino menos seguimos en ruta"
 
@@ -94,6 +94,13 @@ def main() -> int:
     validate_episode(story)
     story["fps"] = args.fps
 
+    # imagen de referencia visual fija del protagonista (obligatoria en todos los capítulos)
+    ref = reference_image_path()
+    if not ref.exists():
+        print(f"[ERROR] Falta la imagen de referencia del protagonista: {ref}\n"
+              f"Guarda ahí la referencia visual fija ({REFERENCE_RELPATH}) y vuelve a ejecutar.", file=sys.stderr)
+        return 1
+
     name = args.name or slugify(story.get("title") or ep_path.stem)
     workdir = Path(args.workdir) if args.workdir else Path("work") / name
     workdir.mkdir(parents=True, exist_ok=True)
@@ -106,7 +113,7 @@ def main() -> int:
             print(f"  - {m}", file=sys.stderr)
         print("\nGenera cada imagen (9:16, 1080x1920) con el prompt fijo de la serie:\n", file=sys.stderr)
         for p in build_prompts(story):
-            print(f"ESCENA {p['scene']} → {p['image']}\n{p['prompt']}\n", file=sys.stderr)
+            print(f"ESCENA {p['scene']} → {p['image']}\nREFERENCIA: {REFERENCE_RELPATH}\n{p['prompt']}\n", file=sys.stderr)
         return 1
     for sc in get_scenes(story):
         p = Path(sc["image"])

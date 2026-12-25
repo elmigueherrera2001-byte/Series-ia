@@ -25,11 +25,24 @@ HERO_PROMPT = (
     "New York Yankees baseball cap with white NY logo, an olive green tactical military jacket with patches, "
     "dark cargo pants, combat boots, and a heavy-duty black military survival backpack"
 )
+# Imagen de referencia visual fija del protagonista (obligatoria en todos los capítulos).
+REFERENCE_RELPATH = ".claude/skills/series-maker/assets/protagonista.png"
+REFERENCE_NOTE = (
+    "Use the attached reference image of the protagonist as his exact visual identity: keep the same face, "
+    "short trimmed dark beard, classic navy blue New York Yankees baseball cap with white NY logo, olive green "
+    "tactical military jacket with patches, dark cargo pants, combat boots and heavy-duty black military survival "
+    "backpack, in the same 2D adventure graphic novel cartoon style"
+)
+
+
+def reference_image_path() -> Path:
+    """Ruta absoluta de la imagen de referencia del protagonista."""
+    return Path(__file__).resolve().parent.parent / "assets" / "protagonista.png"
 
 
 def build_prompt(scene_prompt: str) -> str:
-    """Une estilo fijo + protagonista fijo + acción de la escena."""
-    return f"{STYLE_PROMPT}. {HERO_PROMPT}. {scene_prompt.strip()}"
+    """Une estilo fijo + protagonista fijo + nota de referencia + acción de la escena."""
+    return f"{STYLE_PROMPT}. {HERO_PROMPT}. {REFERENCE_NOTE}. {scene_prompt.strip()}"
 
 
 def build_prompts(episode: dict) -> list[dict]:
@@ -60,12 +73,27 @@ def missing_images(episode: dict, base_dir: str | Path) -> list[str]:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Prompts fijos de las 6 ilustraciones de la serie")
-    ap.add_argument("episode", help="ruta de episode.json")
+    ap.add_argument("episode", nargs="?", help="ruta de episode.json")
     ap.add_argument("--index", type=int, default=0, help="mostrar solo la escena N (1-6)")
     ap.add_argument("--missing", action="store_true", help="solo listar imágenes faltantes")
     ap.add_argument("--write", default="", help="guardar los prompts en un archivo de texto")
+    ap.add_argument("--check-ref", action="store_true", help="comprobar la imagen de referencia del protagonista")
     args = ap.parse_args()
 
+    ref = reference_image_path()
+    if args.check_ref:
+        if ref.exists():
+            print(f"Referencia OK: {ref}")
+            return 0
+        print(f"FALTA la imagen de referencia: {ref}", file=sys.stderr)
+        return 1
+    if ref.exists():
+        print(f"REFERENCIA VISUAL DEL PROTAGONISTA: {ref}\nÚsala como imagen de referencia junto a cada prompt.\n", file=sys.stderr)
+    else:
+        print(f"[AVISO] Falta la imagen de referencia {ref}; guárdala antes de generar ilustraciones.\n", file=sys.stderr)
+
+    if not args.episode:
+        ap.error("indica la ruta de episode.json")
     path = Path(args.episode)
     episode = json.loads(path.read_text(encoding="utf-8"))
     if args.missing:
@@ -81,7 +109,7 @@ def main() -> int:
         prompts = [p for p in prompts if p["scene"] == args.index]
     lines = []
     for p in prompts:
-        block = f"ESCENA {p['scene']} → {p['image']}\n{p['prompt']}\n"
+        block = f"ESCENA {p['scene']} → {p['image']}\nREFERENCIA: {REFERENCE_RELPATH}\n{p['prompt']}\n"
         lines.append(block)
         print(block)
     if args.write:
